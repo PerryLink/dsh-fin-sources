@@ -1,0 +1,40 @@
+# dsh-fin-sources
+
+DeepSeek Harness 的**财务数据源 / 连接器 + CUA SOP**（skill-only 插件）。它只注册一个 `finance-sources` skill，约定如何以只读方式接入银行、ERP、发票和文献数据；优先官方导出，不能导出时才用 CUA SOP；不新增连接器引擎、工具、存储、网络或模型调用。
+
+> 社区插件，与 DeepSeek 官方无关。
+
+## 安装与前置
+
+```sh
+dsh plugin add dsh-finops-suite
+dsh plugin add dsh-cua-industry-sop
+dsh plugin add dsh-fin-sources
+```
+
+可选：`dsh-kingdee`（第三方只读/写工具，必须只用只读工具）、`dsh-zotero-bridge`（只读）、`dsh-einvoice`（已含在 `dsh-finops-suite`）。
+
+## 它做什么
+
+- 明确“官方导出/API → 本地文件 → CUA SOP”的优先级。
+- 给出银行、ERP、电子发票、Zotero 的只读接入步骤。
+- 约束 CUA SOP：人工登录、人工审批、只读、证据留痕。
+- 列出数据源、格式、只读/审批状态、证据哈希和缺口。
+
+## 边界
+
+- 不写库、不审核/反审核、不删除、不改主数据。
+- 不自动转账/支付/代发/缴费；不报税、不开票/红冲、不申报。
+- 不输入银行卡密码、OTP、UKey、验证码；CUA 只做人工登录后的只读操作。
+- 不把原始流水/发票/明细发给模型、日志或截图；只使用必要字段、脱敏摘要或工具参数。
+- 没有导出能力又无法安全只读时，停止并报告，不绕过限制。
+
+## 验证
+
+```sh
+npm test
+```
+
+## License
+
+Apache-2.0
