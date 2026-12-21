@@ -9,10 +9,10 @@ DeepSeek Harness 的**财务数据源 / 连接器 + CUA SOP**（skill-only 插�
 
 ## 安装（npm）
 
-0.1.2 起可从 npm 安装：
+0.1.3 起可从 npm 安装：
 
 ```sh
-dsh plugin --profile <name> add dsh-fin-sources@0.1.2
+dsh plugin --profile <name> add dsh-fin-sources@0.1.3
 ```
 
 `<name>` 是你要使用的 profile（例如 `web` 或 `tui`）。也可以下载 [最新 Release](https://github.com/PerryLink/dsh-fin-sources/releases/latest) 的 `dsh-fin-sources-0.1.2.tgz` 后离线安装：
