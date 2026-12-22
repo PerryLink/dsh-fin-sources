@@ -1,76 +1,111 @@
 # dsh-fin-sources
 
-A finance source / connector + CUA SOP **skill-only plugin** for DeepSeek Harness. It registers one `finance-sources` skill and the `/finance-sources` command. The skill defines how to connect read-only to bank, ERP, invoice and literature sources, preferring official exports and using a human-approved CUA SOP only when export is impossible. It adds no connector engine, tools, storage, network access or model calls.
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE) [![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
 
-> **Unofficial plugin**: community-maintained, not affiliated with or endorsed by DeepSeek; not reviewed, certified or security-audited by DeepSeek.
-> 中文: [README.md](README.md)
+[中文](README.md)
 
-Last verified: 2026-12-19 · DeepSeek Harness `0.3.0-rc.4` (`dsh --version`) · Node `v24.22.3`.
+Read-only finance data source and CUA SOP skill-only plugin for DeepSeek Harness (DSH). Registers the `finance-sources` skill and `/finance-sources` command to enforce official-export-first ingestion and human-approved CUA boundaries for bank, ERP, invoice, and Zotero inputs.
 
-## Install (npm)
+## Overview
 
-Version 0.1.3 is available on npm:
+`dsh-fin-sources` is a lightweight skill-only plugin that standardizes read-only financial data intake across DeepSeek Harness workflows. It enforces the precedence order **official export / API → local authorized files → human-approved CUA SOP**, tracks source formats, read-only/approval status, evidence hashes, and missing gaps, and explicitly reports "not run" when prerequisite tools are absent. The package adds no connector engine, tools, local storage, network calls, or model invocations of its own.
 
-```sh
-dsh plugin --profile <name> add dsh-fin-sources@0.1.3
+## Quick Start
+
+1. Install the plugin in your DSH profile:
+
+```bash
+dsh plugin --profile <name> add dsh-fin-sources
 ```
 
-`<name>` is the profile you use (for example `web` or `tui`). Alternatively, download `dsh-fin-sources-0.1.2.tgz` from the [latest Release](https://github.com/PerryLink/dsh-fin-sources/releases/latest) and install it offline:
+2. Install prerequisite execution plugins as needed (the skill loads standalone, reporting "not run" for missing tools):
 
-```sh
-dsh plugin --profile <name> add ./dsh-fin-sources-0.1.2.tgz
-```
-
-Install the prerequisite tool packages you need. The skill loads without them, but it reports “not run” instead of pretending a tool exists:
-
-```sh
+```bash
 dsh plugin --profile <name> add dsh-finops-suite
 dsh plugin --profile <name> add dsh-cua-industry-sop
 ```
 
-Optional: `dsh-kingdee` (use read-only query/export tools only), `dsh-zotero-bridge` (read-only), `dsh-einvoice` (already included in `dsh-finops-suite`).
+3. Start `dsh web` or `dsh tui` and run:
 
-## 3–5 minute quick start
+```text
+/finance-sources import 2026-11 bank statements
+```
 
-1. Install this package; if you need to import real bank, invoice or ERP data, install the prerequisite packages above.
-2. Start the profile (for example `dsh web`) and open a new session under the **Standard** preset.
-3. Type `/finance-sources import November 2026 bank statement` or simply ask the assistant to use the finance-sources skill.
-4. Expected behavior: confirm sources, authorization, period and read-only role first; follow “official export/API → local file → CUA SOP”; CUA requires human login and G0–G3 approval; never enter passwords/OTP/UKey; never write to a ledger, approve, pay or file taxes.
-5. `samples/bank.csv` demonstrates the input shape for bank statements. Without the prerequisite tools, the skill should say “not run” rather than claim success.
-6. The `/finance-sources` command only steers a user message to the assistant; the skill then guides existing tools. The command itself reads or modifies no data.
+You can test the input shape with the bundled synthetic fixture `samples/bank.csv`.
 
-See [samples/README.md](samples/README.md) for synthetic samples and acceptance steps.
+## Core Capabilities
 
-## What it does
+- **Three-Tier Read-Only Precedence**: Enforces **official export / API → local files → CUA SOP**, avoiding unnecessary UI automation.
+- **Unified Source Inventory**: Covers bank statements, ERP exports (e.g. read-only `dsh-kingdee` queries), e-invoices (`dsh-einvoice`), and Zotero (`dsh-zotero-bridge` read-only), summarizing formats, approval status, evidence hashes, and gaps.
+- **Strict CUA SOP Gates**: Allows CUA only as a fallback with manual login, G0–G3 human approval, read-only actions, and evidence trails.
+- **Explicit Degradation**: Reports "not run" whenever a required companion tool is not installed instead of faking success.
 
-- Defines the priority order: official export/API → local files → CUA SOP.
-- Gives read-only connection steps for banks, ERP, e-invoices and Zotero.
-- Constrains CUA SOP: human login, human approval, read-only actions, evidence trail.
-- Lists data sources, formats, read-only/approval status, evidence hashes and gaps.
+## How It Works
 
-## Security, permissions and data
+The plugin registers the `finance-sources` skill and the `/finance-sources` slash command. Invoking `/finance-sources` forwards a structured user prompt to the assistant so the skill guides existing host tools under strict read-only rules; the command and skill themselves never read, modify, or transmit business files.
 
-- **Skill-only**: registers one skill and one command; adds no tools, storage, background jobs, network requests or model calls.
-- **Permissions**: uses only tools already installed in the host; bank/ERP/invoice/literature work is read-only, and the skill stops when an action would write.
-- **Credentials**: never reads, stores or transmits passwords, OTPs, UKeys, verification codes or API keys; credentials stay with the host/connector.
-- **Data**: the package itself sends no data anywhere; the scope of any real tool is set by the prerequisite package and your authorization. Raw statements, invoices and line items never go to the model, logs or screenshots.
-- **Telemetry**: none. No analytics, crash reporting or external endpoints.
+## Commands, Tools & UI
 
-## Boundaries
+This plugin registers 1 skill and 1 command, with no new tools or Web UI:
 
-- No ledger writes, approvals/un-approvals, deletions or master-data changes.
-- No automatic transfers, payments, payroll disbursements or fee payments; no tax filing, invoicing/credit notes or declarations.
-- No bank-card passwords, OTPs, UKeys or verification codes; CUA is limited to read-only actions after human login.
-- Raw statements/invoices/line items are not sent to the model, logs or screenshots; only necessary fields, redacted summaries or tool parameters are used.
-- If there is no safe read-only path, stop and report instead of bypassing restrictions.
+| Type | Name | Description |
+| --- | --- | --- |
+| Skill | `finance-sources` | Guides read-only bank, ERP, invoice, and Zotero intake and CUA SOP approval boundaries |
+| Command | `/finance-sources` | Activates the `finance-sources` workflow in the current session |
 
-## Compatibility and verification
+See [docs/configuration.md](docs/configuration.md) for recommended companion packages and gating rules.
 
-- `engines.node`: `^22.19.0 || >=24.0.0`; `engines.dsh`: covers `0.2.x` through `<0.4.0-0`. Verified with DeepSeek Harness `0.3.0-rc.4` and Node `v24.22.3`; as of 2026-12-19 `0.3.0` final had not been released, so no claim is made for `0.3.0` final.
-- 2026-12-19: `npm test` **11/11 passed** (skill loading, frontmatter edges, command registration/fallback, package metadata).
-- 2026-12-19: installed this package's tarball into a temporary `DSH_HOME` profile and confirmed its plugin row in `--dump-config`; all five workbench packages install this way.
-- No live read-only validation against a real bank/ERP/invoice system; everything in `samples/` is synthetic, not customer data.
+## Configuration
 
-## License
+No Schemastery config keys, environment variables, or local storage directories are defined. See [docs/configuration.md](docs/configuration.md) for companion plugin options.
 
-Apache-2.0
+## Security Boundaries, Permissions & Known Limitations
+
+- **Read-Only Operations**: Prohibits database writes, approvals/un-approvals, deletions, master-data edits, automated transfers/payments, tax filing, and invoicing/credit-note issuance; stops immediately if write semantics appear.
+- **Zero Credential Handling**: Never reads, stores, or forwards passwords, OTPs, UKeys, CAPTCHAs, or API keys; CUA runs strictly after manual human login.
+- **Data Minimization & Zero Telemetry**: Performs zero network calls and collects no telemetry; raw statements, invoices, and line items stay out of model context, logs, and screenshots.
+- **Verification Scope**: Automated tests cover skill loading, frontmatter boundaries, and command registration; `samples/` contains synthetic fixtures only and has not been field-tested against live banking or ERP systems.
+
+## Compatibility
+
+<!-- automd:compat -->
+Node >=24.9.0 <25 | DSH >=0.3.0-rc.4 <0.4.0-0 | License: Apache-2.0
+<!-- /automd:compat -->
+
+<!-- automd:npm-downloads -->
+> npm total downloads: **727** (2026-12-19 to 2026-12-21, [official API](https://api.npmjs.org/downloads/point/2026-12-19:2026-12-21/dsh-fin-sources); raw npm count incl. CI/mirrors/bots)
+<!-- /automd:npm-downloads -->
+
+Pure ESM with zero runtime dependencies.
+
+## Extensions & Advanced Usage
+
+- **Month-End Close Integration**: Pair with `dsh-finclose-workbench` and `dsh-finops-suite` so `/finance-sources` locks periods, authorization, and file hashes before tie-out and reconciliation.
+- **Optional Read-Only Connectors**: Add `dsh-kingdee` (query/export tools only) or `dsh-zotero-bridge` (read-only) as needed.
+
+## FAQ
+
+**Can I install `dsh-fin-sources` without `dsh-finops-suite`?**
+Yes. The skill loads independently and explicitly reports "not run" for any step whose companion tool is missing.
+
+**Does `/finance-sources` read my local bank files directly?**
+No. It only dispatches a prompt to the assistant; actual file reads occur through installed, user-authorized host tools.
+
+**Will CUA automatically log into online banking if no export exists?**
+No. Entering passwords, OTPs, UKeys, or verification codes is strictly prohibited; CUA operates only after manual login and G0–G3 human approval.
+
+## Ecosystem & Interoperability
+
+`dsh-fin-sources` serves as the read-only source-governance layer in the PerryLink DSH finance suite, complementing `dsh-finclose-workbench`, `dsh-finops-suite`, `dsh-cua-industry-sop`, and `dsh-fin-statement`. Browse the full catalog in [docs/family.md](docs/family.md).
+
+## Development & License
+
+```bash
+npm test
+# or
+node --test test/*.test.mjs
+```
+
+Released under the [Apache-2.0](LICENSE) license. Community plugin, not affiliated with DeepSeek.
+
+<!-- automd:footer -->
