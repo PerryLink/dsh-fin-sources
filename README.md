@@ -31,6 +31,8 @@ dsh plugin --profile <name> add dsh-cua-industry-sop
 /finance-sources 导入 2026-11 银行流水
 ```
 
+> **使用前注意**：本插件为**纯技能规范层（CLI 安装，Desktop GUI 列表显示 `not-bundle` 属正常现象）**，自身不注册工具；未安装对应前置工具（如 `dsh-finops-suite`）的步骤会自动标注“未运行”。
+
 也可使用仓库自带的合成样例 `samples/bank.csv` 验证输入形态与只读流程。
 
 ## 核心能力

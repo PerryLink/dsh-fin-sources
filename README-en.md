@@ -31,6 +31,8 @@ dsh plugin --profile <name> add dsh-cua-industry-sop
 /finance-sources import 2026-11 bank statements
 ```
 
+> **Before you start**: This is a **skill-only SOP plugin (CLI-installed; showing `not-bundle` in Desktop GUI is expected)** and registers zero tools of its own; steps missing companion plugins (such as `dsh-finops-suite`) are explicitly reported as "not run".
+
 You can test the input shape with the bundled synthetic fixture `samples/bank.csv`.
 
 ## Core Capabilities
