@@ -100,6 +100,7 @@ export function loadSkills(directory) {
 }
 
 export function apply(ctx, config) {
+  if (ctx?.fiber?.signal?.aborted) return
   if (config?.enabled === false) return
   const registry = ctx.get('skills')
   if (registry === undefined) return
@@ -113,10 +114,9 @@ export function apply(ctx, config) {
       metadata: { provider: PROVIDER, version: VERSION },
     }), `${PROVIDER}: ${skill.name}`)
   }
-  const commands = ctx.get('commands')
-  if (commands !== undefined) {
+  const mountCommands = (targetCtx, commands) => {
     for (const command of COMMANDS) {
-      ctx.effect(() => commands.register({
+      targetCtx.effect(() => commands.register({
         name: command.name,
         description: command.description,
         input: { hint: command.hint },
@@ -130,6 +130,15 @@ export function apply(ctx, config) {
         },
       }), `${PROVIDER}: /${command.name}`)
     }
+  }
+  if (typeof ctx.inject === 'function') {
+    ctx.inject(['commands'], (cmdCtx) => {
+      const commands = cmdCtx.get('commands')
+      if (commands !== undefined) mountCommands(cmdCtx, commands)
+    })
+  } else {
+    const commands = ctx.get('commands')
+    if (commands !== undefined) mountCommands(ctx, commands)
   }
 }
 

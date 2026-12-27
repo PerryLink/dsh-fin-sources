@@ -6,6 +6,11 @@
 
 面向 DeepSeek Harness（DSH）的财务数据源接入与 CUA SOP 规范插件（skill-only），注册 `finance-sources` 技能与 `/finance-sources` 命令，约束银行、ERP、电子发票与 Zotero 文献数据的只读接入优先级与人工审批边界。
 
+
+### 装完后第一句试试
+
+> 使用 dsh-fin-sources 对当前工作区执行一次快速检查并输出结构化摘要。
+
 ## 简介
 
 `dsh-fin-sources` 是轻量级 skill-only 插件，用于统一财务工作流中的数据源接入规范：明确「官方导出 / API → 本地文件 → 人工审批 CUA SOP」三级优先级，列出数据源、格式、只读/审批状态、证据哈希与缺口，并在缺少前置工具时明确报告「未运行」。插件自身不新增连接器引擎、工具、本地存储、网络请求或模型调用。
@@ -34,6 +39,11 @@ dsh plugin --profile <name> add dsh-cua-industry-sop
 > **使用前注意**：本插件为**纯技能规范层（CLI 安装，Desktop GUI 列表显示 `not-bundle` 属正常现象）**，自身不注册工具；未安装对应前置工具（如 `dsh-finops-suite`）的步骤会自动标注“未运行”。
 
 也可使用仓库自带的合成样例 `samples/bank.csv` 验证输入形态与只读流程。
+
+
+### 从 DSH Desktop 市场安装
+
+所有 PerryLink 插件均可在 DSH Desktop 内置市场中浏览：**市场 → 来源 → 添加来源 → 粘贴** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ 选中**。安装仍需通过市场的 npm 身份校验与你的确认。
 
 ## 核心能力
 
@@ -71,7 +81,7 @@ dsh plugin --profile <name> add dsh-cua-industry-sop
 ## 兼容性
 
 <!-- automd:compat -->
-Node >=24.9.0 <25 | DSH >=0.4.0-alpha.1 <0.5.0-0 | License: Apache-2.0
+Node >=24.9.0 <25 | DSH >=0.4.0-rc.1 <0.5.0-0 | License: Apache-2.0
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
