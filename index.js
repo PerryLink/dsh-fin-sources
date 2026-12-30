@@ -9,6 +9,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 const PROVIDER = 'dsh-fin-sources'
 const VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
@@ -100,7 +101,7 @@ export function loadSkills(directory) {
 }
 
 export function apply(ctx, config) {
-  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
+  if (!isFiberLive(ctx)) return
   if (config?.enabled === false) return
   const registry = ctx.get('skills')
   if (registry === undefined) return
@@ -133,7 +134,7 @@ export function apply(ctx, config) {
   }
   if (typeof ctx.inject === 'function') {
     ctx.inject(['commands'], (cmdCtx) => {
-      if (cmdCtx?.fiber?.isDisposed || cmdCtx?.fiber?.signal?.aborted) return
+      if (!isFiberLive(cmdCtx)) return
       const commands = cmdCtx.get('commands')
       if (commands !== undefined) mountCommands(cmdCtx, commands)
     })
