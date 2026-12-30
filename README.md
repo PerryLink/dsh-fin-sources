@@ -9,7 +9,7 @@
 
 ### 装完后第一句试试
 
-> 使用 dsh-fin-sources 对当前工作区执行一次快速检查并输出结构化摘要。
+> 运行 `/finance-sources 导入 2026-11 银行流水`，按只读优先级盘点数据源、证据哈希与缺失前置工具。
 
 ## 简介
 
@@ -81,7 +81,7 @@ dsh plugin --profile <name> add dsh-cua-industry-sop
 ## 兼容性
 
 <!-- automd:compat -->
-Node >=24.9.0 <25 | DSH >=0.4.0-rc.1 <0.5.0-0 | License: Apache-2.0
+Node `^24.22.3 || >=26.13.1` | DSH `>=0.4.0-rc.1 <0.5.0-0`（兼容 `0.4.1-alpha.1` PTC 默认模式） | License: Apache-2.0
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -121,3 +121,4 @@ node --test test/*.test.mjs
 基于 [Apache-2.0](LICENSE) 许可证发布。本插件为社区作品，与 DeepSeek 官方无关。
 
 <!-- automd:footer -->
+<!-- /automd:footer -->

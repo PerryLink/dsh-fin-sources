@@ -100,7 +100,7 @@ export function loadSkills(directory) {
 }
 
 export function apply(ctx, config) {
-  if (ctx?.fiber?.signal?.aborted) return
+  if (ctx?.fiber?.isDisposed || ctx?.fiber?.signal?.aborted) return
   if (config?.enabled === false) return
   const registry = ctx.get('skills')
   if (registry === undefined) return
@@ -133,6 +133,7 @@ export function apply(ctx, config) {
   }
   if (typeof ctx.inject === 'function') {
     ctx.inject(['commands'], (cmdCtx) => {
+      if (cmdCtx?.fiber?.isDisposed || cmdCtx?.fiber?.signal?.aborted) return
       const commands = cmdCtx.get('commands')
       if (commands !== undefined) mountCommands(cmdCtx, commands)
     })
