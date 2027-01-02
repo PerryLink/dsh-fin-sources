@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Finance Sources Layer",
+    "description": "Registers the finance-sources skill and /finance-sources command to enforce read-only priority and CUA SOP approval boundaries across bank, ERP, invoice, and Zotero inputs.",
+    "detail": "Lightweight skill-only finance data-source governance plugin for DSH 0.4.x (zero-config, zero runtime dependencies). Enforces the three-tier read-only priority (official export/API -> local authorized files -> human-approved CUA SOP), inventories sources, formats, approval status, evidence hashes, and gaps, explicitly marks missing prerequisites as not run, and strictly prohibits writes, transfers, tax filings, or credential handling."
+  }
+}
